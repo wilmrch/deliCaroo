@@ -1,7 +1,7 @@
 # Feature Spec: Suspended Basket
 
 **Product area:** Social Entrepreneurship
-**Status:** Draft v0.1
+**Status:** Draft v0.2
 **Owner:** PM, Deliveroo
 **Last updated:** 2026-07-01
 
@@ -19,13 +19,12 @@ This turns Deliveroo into a lightweight, recurring micro-donation channel embedd
 - **Partner association** — a vetted local charity (e.g. Les Restos du Cœur) that receives and redistributes suspended baskets to people in need.
 - **Ops / Partnerships team (internal)** — Deliveroo staff who onboard restaurants and associations, manage collection logistics, and monitor the program.
 
-**Target KPIs (to confirm with leadership):**
-- Number of suspended baskets purchased per month.
+**Primary KPI:** Number of suspended baskets purchased per month (total volume of meals funded). This is the headline success metric for the pilot.
+
+**Secondary KPIs:**
 - % of eligible orders that include a suspended basket add-on (attach rate).
 - Number of active partner restaurants and associations.
 - Brand/NPS lift attributable to the feature (qualitative, via survey).
-
-> **Open question:** No formal PRD/OKR exists yet for this feature — the KPIs above are proposed, not confirmed. Please validate against Deliveroo's official social-impact goals before this spec is finalized.
 
 ---
 
@@ -49,7 +48,7 @@ This turns Deliveroo into a lightweight, recurring micro-donation channel embedd
 ### Release 1 — MVP: Manual pilot in one city
 - Suspended basket offered as a fixed-price, fixed-content add-on (not a customizable basket) on the checkout page, restaurant page, or as a standalone "Donate a Meal" browsing entry point — only for a curated list of pilot restaurants.
 - Each pilot restaurant partners with exactly **one** pre-assigned association.
-- Collection/redistribution of baskets is handled manually (restaurant holds baskets for the association's own pickup, or a Deliveroo rider batches them at end of day) — no new logistics product built.
+- Suspended baskets purchased for a given restaurant are batched and collected once per day (end of day) by a Deliveroo rider, using the standard delivery flow, and delivered to the linked association's address. Riders are paid normally for this delivery; Deliveroo takes no commission on the suspended basket order itself.
 - Customer sees confirmation of the associated charity after purchase.
 - Basic Ops dashboard (internal, non-customer-facing) to see baskets sold per restaurant/day, for manual reconciliation and payout.
 
@@ -80,8 +79,8 @@ This turns Deliveroo into a lightweight, recurring micro-donation channel embedd
 - **GIVEN** I have purchased at least one suspended basket, **WHEN** I view my order history, **THEN** past suspended basket purchases are visible and labeled as donations, not as delivered items.
 
 **Story: Restaurant fulfills suspended basket orders**
-- **GIVEN** a suspended basket has been purchased for my restaurant, **WHEN** the order comes into my kitchen system, **THEN** it is clearly labeled "Suspended Basket – for [Association Name], not for delivery" and excluded from rider delivery assignment.
-- **GIVEN** it is the end of the collection period (e.g. end of day), **WHEN** the association or Deliveroo rider arrives, **THEN** the restaurant has a list of the exact number of baskets prepared for that pickup.
+- **GIVEN** a suspended basket has been purchased for my restaurant, **WHEN** the order comes into my kitchen system, **THEN** it is clearly labeled "Suspended Basket – for [Association Name]" and flagged for end-of-day batch collection rather than immediate rider dispatch.
+- **GIVEN** it is the end of the daily collection window, **WHEN** the assigned Deliveroo rider arrives for the batch pickup, **THEN** the restaurant has a single consolidated order showing the exact number of baskets to hand over, and the rider delivers them to the linked association's address like a standard delivery.
 
 **Story: Ops configures a new partner restaurant**
 - **GIVEN** I am an Ops manager onboarding a restaurant, **WHEN** I set up their Suspended Basket participation, **THEN** I can define basket price, daily capacity, and the linked association, and the option only appears to customers of that restaurant once configuration is complete.
@@ -95,9 +94,9 @@ This turns Deliveroo into a lightweight, recurring micro-donation channel embedd
 3. Only associations vetted and approved by Deliveroo (legal/partnerships review) can be linked as a recipient. Customers cannot choose an arbitrary association.
 4. Each restaurant has a configurable **daily/weekly cap** on the number of suspended baskets it can fulfill; once the cap is reached, the option is hidden or shows "sold out" for that period.
 5. Suspended basket payments are processed through the normal Deliveroo checkout/payment flow but recorded in a **separate ledger category** from standard food orders, for accounting, tax, and audit purposes.
-6. 100% of the suspended basket price (minus Deliveroo's agreed platform fee, if any) is routed to funding the meal/basket at the restaurant — no personal donor identity is shared with the restaurant or association beyond what's operationally required (e.g. order count), unless the donor opts in to being acknowledged.
-7. Suspended baskets are **not delivered** by a rider to the donor; they are collected by the association (or, where agreed, delivered by a rider to a designated association drop-off point).
-8. Suspended basket line items are excluded from normal delivery time estimates, rider assignment, and delivery tracking shown to the customer.
+6. Deliveroo takes **0% platform commission** on suspended basket orders — 100% of the basket price funds the meal at the restaurant. Riders are paid their normal delivery fee for the batch collection/drop-off (this rider cost is a program cost to Deliveroo, not deducted from the donor's payment). No personal donor identity is shared with the restaurant or association beyond what's operationally required (e.g. order count), unless the donor opts in to being acknowledged.
+7. Suspended baskets are **not delivered to the donor**. Instead, all suspended baskets purchased for a given restaurant on a given day are batched into a single end-of-day collection, delivered by a Deliveroo rider to the linked association's address via the standard delivery flow.
+8. Suspended basket line items are excluded from normal delivery time estimates and real-time delivery tracking shown to the donor (since they are not delivered to the donor); they still generate a single rider-assigned delivery job at the batch level.
 9. Refunds/cancellations: a suspended basket can be cancelled by the customer only before the restaurant has started preparing it, consistent with existing Deliveroo order-cancellation rules for food items.
 
 > **Open question:** Exact fee structure (whether Deliveroo takes a platform cut on suspended baskets, or passes through 100%) is not defined in the source material and needs a decision from Finance/Legal.
@@ -107,7 +106,7 @@ This turns Deliveroo into a lightweight, recurring micro-donation channel embedd
 ## 6. Edge Cases
 
 - If a restaurant goes offline or closes mid-day after suspended baskets have already been purchased but not yet prepared, **then** those orders are auto-cancelled and refunded to the donor, with an apology/reassurance message.
-- If an association fails to collect baskets within the agreed pickup window, **then** the restaurant follows a documented fallback (e.g. redistribute to a secondary backup association, or donate locally) — this fallback must be defined per restaurant during onboarding.
+- If the assigned rider cannot complete the end-of-day batch delivery (e.g. no rider available, association is closed/unreachable on arrival), **then** the order follows the same failed-delivery handling as a standard Deliveroo delivery (reattempt, or escalate to Ops) — a specific reattempt window for suspended baskets still needs to be defined.
 - If a customer attempts to add multiple suspended baskets to a single order, **then** the system allows it up to the restaurant's remaining daily capacity, decrementing capacity per unit purchased.
 - If a restaurant's daily cap is reached mid-checkout (race condition between two customers), **then** the second customer's suspended basket add-on fails gracefully with a clear "sold out for today" message and their order proceeds without it.
 - If a customer orders only a suspended basket with no personal food items in the cart, **then** this should be explicitly supported (donation-only order) since it maximizes the accessibility of the "just donate" use case.
@@ -120,7 +119,7 @@ This turns Deliveroo into a lightweight, recurring micro-donation channel embedd
 - Customer-selectable, fully customizable basket contents (Release 1 is fixed-content only).
 - Customer choice of which specific association receives their donation (association is pre-linked per restaurant).
 - New dedicated delivery/logistics tooling for associations (Release 1 relies on manual/existing pickup arrangements).
-- Tax-deductible donation receipts for customers (would require legal/fiscal setup not covered here).
+- Tax-deductible donation receipts for customers — confirmed deferred; not built in MVP, would require legal/fiscal setup to be scoped separately if the program scales.
 - Corporate or bulk gifting of suspended baskets (deferred to Release 3).
 - Multi-country/multi-currency support (Release 1 is single-city pilot).
 
@@ -140,7 +139,7 @@ No designs or prototypes exist yet — this spec was written directly from the f
 |---|---|---|---|
 | `suspended_basket_added_to_cart` | Customer adds a suspended basket to their cart | `restaurant_id`, `basket_price`, `association_id` | Attach rate |
 | `suspended_basket_purchased` | Order containing a suspended basket completes payment | `restaurant_id`, `association_id`, `basket_count`, `order_id` | Baskets purchased per month |
-| `suspended_basket_fulfilled` | Restaurant marks basket(s) ready / association confirms pickup | `restaurant_id`, `association_id`, `basket_count` | Program reliability / fulfillment rate |
+| `suspended_basket_fulfilled` | Rider completes the end-of-day batch delivery to the association | `restaurant_id`, `association_id`, `basket_count`, `rider_id` | Program reliability / fulfillment rate |
 | `suspended_basket_restaurant_opted_in` | A restaurant completes onboarding to the program | `restaurant_id`, `association_id`, `daily_cap` | Active partner restaurants |
 
 ---
@@ -165,9 +164,13 @@ No designs or prototypes exist yet — this spec was written directly from the f
 
 ## Open Questions Summary
 
-1. Official KPIs/OKRs this feature should map to (Section 1).
-2. Confirmed release-slicing feasibility for a manual-pickup MVP (Section 3).
-3. Fee structure — does Deliveroo take a platform cut on suspended baskets? (Section 5).
-4. Fallback process when an association misses a pickup window — to be defined per restaurant (Section 6).
-5. Legal/fiscal treatment of donations (tax receipts) — explicitly out of scope for now but will need a decision if the program scales (Section 7).
-6. Designs/prototypes do not yet exist and should be produced before engineering scoping (Section 8).
+**Resolved (2026-07-01, with PM):**
+- ~~Official KPIs~~ — Primary KPI confirmed as baskets purchased/month (Section 1).
+- ~~Fee structure~~ — Deliveroo takes 0% commission on suspended basket orders; riders paid normally for the batch delivery leg (Section 5).
+- ~~Collection/delivery model~~ — Confirmed as a rider-delivered, end-of-day batch flow via the standard delivery system, not association self-pickup (Sections 3, 4, 5, 6).
+- ~~Tax-deductible receipts~~ — Confirmed deferred/out of scope for MVP (Section 7).
+
+**Still open:**
+1. Confirmed release-slicing feasibility for the pilot city and its rider/Ops capacity to absorb a daily zero-commission batch delivery (Section 3).
+2. Reattempt/escalation window if the end-of-day batch delivery fails (e.g. association closed on arrival) — needs a defined SLA (Section 6).
+3. Designs/prototypes do not yet exist and should be produced before engineering scoping, particularly the restaurant-side "batch ready for pickup" screen and the rider's batch-delivery job view (Section 8).
