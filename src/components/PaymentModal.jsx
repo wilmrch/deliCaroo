@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
+import { calculateOrderTotals } from "../lib/pricing";
 
 function generateOrderNumber() {
   return "DL-" + Math.floor(10000 + Math.random() * 90000);
 }
 
 export default function PaymentModal({ cart, onClose, onSuccess }) {
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const tax = subtotal * 0.2;
-  const total = subtotal + tax;
+  const { foodItems, donationItem, foodSubtotal, donationTotal, tax, total } =
+    calculateOrderTotals(cart);
 
   const [step, setStep] = useState("summary");
   const [orderNumber] = useState(generateOrderNumber);
@@ -58,7 +58,7 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
           <div className="modal-step">
             <h2 className="modal-title">Order Summary</h2>
             <ul className="modal-item-list">
-              {cart.map((item) => (
+              {foodItems.map((item) => (
                 <li key={item.id} className="modal-item-row">
                   <span className="modal-item-emoji">{item.emoji}</span>
                   <span className="modal-item-name">{item.name}</span>
@@ -67,13 +67,37 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
                 </li>
               ))}
             </ul>
+
+            {donationItem && (
+              <div className="donation-section">
+                <div className="donation-section-label">
+                  {donationItem.emoji} Suspended Basket
+                  <span className="donation-badge">Donation</span>
+                </div>
+                <div className="modal-item-row">
+                  <span className="modal-item-name">
+                    Suspended Basket x{donationItem.quantity}
+                  </span>
+                  <span className="modal-item-price">€{donationTotal.toFixed(2)}</span>
+                </div>
+                <p className="donation-note">
+                  Donated to {donationItem.charity} — not delivered to you.
+                </p>
+              </div>
+            )}
+
             <div className="modal-totals">
               <div className="modal-totals-row">
-                <span>Subtotal</span><span>€{subtotal.toFixed(2)}</span>
+                <span>Subtotal</span><span>€{foodSubtotal.toFixed(2)}</span>
               </div>
               <div className="modal-totals-row">
                 <span>Tax (20%)</span><span>€{tax.toFixed(2)}</span>
               </div>
+              {donationItem && (
+                <div className="modal-totals-row">
+                  <span>Suspended Basket</span><span>€{donationTotal.toFixed(2)}</span>
+                </div>
+              )}
               <div className="modal-totals-row modal-totals-total">
                 <span>Total</span><span>€{total.toFixed(2)}</span>
               </div>
@@ -165,7 +189,7 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
             <h2 className="success-title">Payment Successful!</h2>
             <p className="success-meta">Order {orderNumber} · {formattedTime}</p>
             <ul className="modal-item-list modal-item-list--receipt">
-              {cart.map((item) => (
+              {foodItems.map((item) => (
                 <li key={item.id} className="modal-item-row">
                   <span className="modal-item-emoji">{item.emoji}</span>
                   <span className="modal-item-name">{item.name}</span>
@@ -174,6 +198,14 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
                 </li>
               ))}
             </ul>
+
+            {donationItem && (
+              <p className="donation-confirmation">
+                {donationItem.quantity} Suspended Basket{donationItem.quantity > 1 ? "s" : ""} donated
+                to {donationItem.charity} {donationItem.emoji}
+              </p>
+            )}
+
             <div className="modal-totals">
               <div className="modal-totals-row modal-totals-total">
                 <span>Total paid</span><span>€{total.toFixed(2)}</span>

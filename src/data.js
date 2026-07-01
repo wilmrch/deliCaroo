@@ -3,6 +3,18 @@ export const deliveryInfo = {
   etaMax: 35, // average delivery estimate, in minutes
 };
 
+export const suspendedBasket = {
+  id: "suspended-basket", // string id — dish ids are numeric (1-12), so no collision risk in cart lookups
+  enabled: true,
+  name: "Suspended Basket",
+  description:
+    "Donate a meal to someone in need — prepared by this restaurant, delivered by Deliveroo riders at the end of the day.",
+  price: 8.0,
+  emoji: "❤️",
+  charity: "Les Restos du Cœur",
+  dailyCapacity: 10,
+};
+
 export const dishes = [
   { id: 1, name: "Bruschetta", description: "Toasted bread with tomatoes, garlic and fresh basil", price: 6.5, category: "Starters", emoji: "🍞" },
   { id: 2, name: "Soup of the Day", description: "Ask your waiter for today's homemade soup", price: 5.0, category: "Starters", emoji: "🍲" },

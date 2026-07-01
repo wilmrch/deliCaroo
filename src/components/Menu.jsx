@@ -1,10 +1,20 @@
 const CATEGORIES = ["All", "Starters", "Mains", "Desserts"];
 
-export default function Menu({ dishes, selectedCategory, onCategoryChange, onAddToCart }) {
+export default function Menu({
+  dishes,
+  selectedCategory,
+  onCategoryChange,
+  onAddToCart,
+  suspendedBasket,
+  suspendedBasketsRemaining,
+  onAddSuspendedBasket,
+}) {
   const filteredDishes =
     selectedCategory === "All"
       ? dishes
       : dishes.filter((dish) => dish.category === selectedCategory);
+
+  const soldOut = suspendedBasketsRemaining <= 0;
 
   return (
     <section className="menu">
@@ -39,6 +49,31 @@ export default function Menu({ dishes, selectedCategory, onCategoryChange, onAdd
           </div>
         ))}
       </div>
+
+      {suspendedBasket.enabled && (
+        <div className={`donation-callout ${soldOut ? "donation-callout--sold-out" : ""}`}>
+          <span className="donation-callout-emoji">{suspendedBasket.emoji}</span>
+          <div className="donation-callout-info">
+            <h3>Add a Suspended Basket</h3>
+            <p>
+              Donate a meal for €{suspendedBasket.price.toFixed(2)} — cooked by this
+              restaurant and delivered to <strong>{suspendedBasket.charity}</strong>.
+            </p>
+            {!soldOut && (
+              <span className="donation-callout-capacity">
+                {suspendedBasketsRemaining} left today
+              </span>
+            )}
+          </div>
+          <button
+            className="add-btn donation-add-btn"
+            disabled={soldOut}
+            onClick={onAddSuspendedBasket}
+          >
+            {soldOut ? "Sold out for today" : "Donate a meal"}
+          </button>
+        </div>
+      )}
     </section>
   );
 }
