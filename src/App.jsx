@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { dishes, deliveryInfo } from "./data";
+import { dishes, deliveryInfo, suspendedBasket } from "./data";
 import Menu from "./components/Menu";
 import Cart from "./components/Cart";
 import PaymentModal from "./components/PaymentModal";
@@ -26,7 +26,25 @@ export default function App() {
     setCart(cart.filter((item) => item.id !== id));
   }
 
+  function addSuspendedBasket() {
+    if (!suspendedBasket.enabled) return;
+    setCart((prev) => {
+      const existing = prev.find((item) => item.id === suspendedBasket.id);
+      const currentQty = existing?.quantity ?? 0;
+      if (currentQty >= suspendedBasket.dailyCapacity) return prev;
+      if (existing) {
+        return prev.map((item) =>
+          item.id === suspendedBasket.id ? { ...item, quantity: item.quantity + 1 } : item
+        );
+      }
+      return [...prev, { ...suspendedBasket, quantity: 1, type: "donation" }];
+    });
+  }
+
   const cartCount = cart.length;
+  const suspendedBasketsInCart =
+    cart.find((item) => item.id === suspendedBasket.id)?.quantity ?? 0;
+  const suspendedBasketsRemaining = suspendedBasket.dailyCapacity - suspendedBasketsInCart;
 
   return (
     <div className="app">
@@ -39,6 +57,11 @@ export default function App() {
             <span className="eta-icon">🛵</span>
             Delivery in {deliveryInfo.etaMin}–{deliveryInfo.etaMax} min
           </span>
+          {suspendedBasketsInCart > 0 && (
+            <span className="donation-eta-note">
+              Suspended Baskets aren't delivered to you — no ETA applies
+            </span>
+          )}
         </div>
         <div className="cart-badge-wrapper">
           <span className="cart-icon">🛒</span>
@@ -52,6 +75,9 @@ export default function App() {
           selectedCategory={selectedCategory}
           onCategoryChange={setSelectedCategory}
           onAddToCart={addToCart}
+          suspendedBasket={suspendedBasket}
+          suspendedBasketsRemaining={suspendedBasketsRemaining}
+          onAddSuspendedBasket={addSuspendedBasket}
         />
         <Cart cart={cart} onRemove={removeFromCart} onCheckout={() => setShowPayment(true)} />
       </main>
