@@ -32,24 +32,6 @@ export default function Menu({
         ))}
       </div>
 
-      <div className="dish-grid">
-        {filteredDishes.map((dish) => (
-          <div key={dish.id} className="dish-card">
-            <span className="dish-emoji">{dish.emoji}</span>
-            <div className="dish-info">
-              <h3>{dish.name}</h3>
-              <p>{dish.description}</p>
-              <div className="dish-footer">
-                <span className="dish-price">€{dish.price.toFixed(2)}</span>
-                <button className="add-btn" onClick={() => onAddToCart(dish)}>
-                  Add to cart
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
       {suspendedBasket.enabled && (
         <div className={`donation-callout ${soldOut ? "donation-callout--sold-out" : ""}`}>
           <span className="donation-callout-emoji">{suspendedBasket.emoji}</span>
@@ -74,6 +56,24 @@ export default function Menu({
           </button>
         </div>
       )}
+
+      <div className="dish-grid">
+        {filteredDishes.map((dish) => (
+          <div key={dish.id} className="dish-card">
+            <span className="dish-emoji">{dish.emoji}</span>
+            <div className="dish-info">
+              <h3>{dish.name}</h3>
+              <p>{dish.description}</p>
+              <div className="dish-footer">
+                <span className="dish-price">€{dish.price.toFixed(2)}</span>
+                <button className="add-btn" onClick={() => onAddToCart(dish)}>
+                  Add to cart
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
